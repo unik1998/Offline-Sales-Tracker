@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offline Sales Tracker</title>
+    <style>
+        :root {
+            --color-cream-50: rgba(252, 252, 249, 1);
+            --color-cream-100: rgba(255, 255, 253, 1);
+            --color-slate-900: rgba(19, 52, 59, 1);
+            --color-slate-500: rgba(98, 108, 113, 1);
+            --color-teal-500: rgba(33, 128, 141, 1);
+            --color-teal-600: rgba(29, 116, 128, 1);
+            --color-brown-600-rgb: 94, 82, 64;
+            --color-teal-500-rgb: 33, 128, 141;
+            --color-background: var(--color-cream-50);
+            --color-surface: var(--color-cream-100);
+            --color-text: var(--color-slate-900);
+            --color-text-secondary: var(--color-slate-500);
+            --color-primary: var(--color-teal-500);
+            --color-primary-hover: var(--color-teal-600);
+            --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+            --color-card-border: rgba(var(--color-brown-600-rgb), 0.12);
+            --font-family-base: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --radius-lg: 12px;
+            --radius-base: 8px;
+            --space-16: 16px;
+            --space-12: 12px;
+            --space-8: 8px;
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-charcoal-700: rgba(31, 33, 33, 1);
+                --color-charcoal-800: rgba(38, 40, 40, 1);
+                --color-gray-200: rgba(245, 245, 245, 1);
+                --color-gray-300: rgba(167, 169, 169, 1);
+                --color-gray-400-rgb: 119, 124, 124;
+                --color-teal-300: rgba(50, 184, 198, 1);
+                --color-background: var(--color-charcoal-700);
+                --color-surface: var(--color-charcoal-800);
+                --color-text: var(--color-gray-200);
+                --color-text-secondary: rgba(var(--color-gray-300), 0.7);
+                --color-primary: var(--color-teal-300);
+                --color-border: rgba(var(--color-gray-400-rgb), 0.3);
+                --color-card-border: rgba(var(--color-gray-400-rgb), 0.2);
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family-base);
+            background-color: var(--color-background);
+            color: var(--color-text);
+            margin: 0;
+            padding: var(--space-16);
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin: 0 0 var(--space-16) 0;
+            color: var(--color-text);
+        }
+
+        .card {
+            background-color: var(--color-surface);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--color-card-border);
+            box-shadow: var(--shadow-md);
+            padding: var(--space-16);
+            margin-bottom: var(--space-16);
+        }
+
+        .category {
+            margin-bottom: 24px;
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-12);
+        }
+
+        .category-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--color-text);
+        }
+
+        .category-total {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        .item-row {
+            display: grid;
+            grid-template-columns: 1fr 120px 40px;
+            gap: var(--space-8);
+            margin-bottom: var(--space-8);
+            align-items: center;
+        }
+
+        .item-row-rooms {
+            display: grid;
+            grid-template-columns: 1fr 100px 100px 100px 40px;
+            gap: var(--space-8);
+            margin-bottom: var(--space-8);
+            align-items: center;
+        }
+
+        .toggle-btn {
+            padding: var(--space-4) var(--space-8);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: var(--font-family-base);
+            text-align: center;
+        }
+
+        .toggle-btn.yes {
+            background-color: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+        }
+
+        .toggle-btn.no {
+            background-color: var(--color-surface);
+            color: var(--color-text);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: var(--space-8);
+            margin-bottom: var(--space-16);
+            border-bottom: 2px solid var(--color-border);
+        }
+
+        .nav-tab {
+            padding: var(--space-12) var(--space-16);
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            color: var(--color-text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-bottom: -2px;
+            font-family: var(--font-family-base);
+        }
+
+        .nav-tab.active {
+            color: var(--color-primary);
+            border-bottom-color: var(--color-primary);
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .email-section {
+            margin-bottom: var(--space-16);
+        }
+
+        .email-row {
+            display: flex;
+            align-items: center;
+            gap: var(--space-16);
+            margin-bottom: var(--space-12);
+        }
+
+        .email-label {
+            font-weight: 500;
+            min-width: 200px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: var(--space-12);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+            background-color: var(--color-surface);
+            color: var(--color-text);
+            font-size: 14px;
+            font-family: var(--font-family-base);
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: 2px solid var(--color-primary);
+            border-color: var(--color-primary);
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: var(--space-12);
+            color: var(--color-text);
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            padding: var(--space-8) var(--space-12);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+            background-color: var(--color-surface);
+            color: var(--color-text);
+            font-size: 14px;
+            font-family: var(--font-family-base);
+            width: 100%;
+        }
+
+        input[type="number"] {
+            text-align: right;
+        }
+
+        input:focus {
+            outline: 2px solid var(--color-primary);
+            border-color: var(--color-primary);
+        }
+
+        .btn {
+            padding: var(--space-8) var(--space-16);
+            border: none;
+            border-radius: var(--radius-base);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: var(--font-family-base);
+        }
+
+        .btn-primary {
+            background-color: var(--color-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--color-primary-hover);
+        }
+
+        .btn-remove {
+            background: transparent;
+            color: var(--color-text-secondary);
+            padding: var(--space-8);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .btn-remove:hover {
+            background-color: rgba(192, 21, 47, 0.1);
+            color: rgba(192, 21, 47, 1);
+        }
+
+        .total-section {
+            border-top: 2px solid var(--color-border);
+            padding-top: var(--space-16);
+            margin-top: var(--space-16);
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .total-label {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--color-text);
+        }
+
+        .total-amount {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        .btn-secondary {
+            background-color: var(--color-surface);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(var(--color-teal-500-rgb), 0.1);
+        }
+
+        .btn-danger {
+            background-color: rgba(192, 21, 47, 0.1);
+            color: rgba(192, 21, 47, 1);
+            border: 1px solid rgba(192, 21, 47, 0.3);
+        }
+
+        .btn-danger:hover {
+            background-color: rgba(192, 21, 47, 0.2);
+        }
+
+        .date-badge {
+            display: inline-block;
+            padding: var(--space-8) var(--space-16);
+            background-color: rgba(var(--color-teal-500-rgb), 0.15);
+            border: 1px solid rgba(var(--color-teal-500-rgb), 0.25);
+            border-radius: var(--radius-full);
+            font-weight: 500;
+            font-size: 14px;
+            margin-bottom: var(--space-16);
+            color: var(--color-primary);
+        }
+
+        .payment-method {
+            display: flex;
+            gap: var(--space-4);
+            margin-top: var(--space-4);
+        }
+
+        .payment-btn {
+            padding: var(--space-4) var(--space-8);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: var(--font-family-base);
+            background-color: var(--color-surface);
+            color: var(--color-text);
+        }
+
+        .payment-btn.active {
+            background-color: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+        }
+
+        .category-title-wrapper {
+            display: flex;
+            align-items: center;
+            gap: var(--space-8);
+        }
+
+        @media (max-width: 768px) {
+            .item-row-rooms {
+                grid-template-columns: 1fr 80px 80px 80px 40px;
+                gap: var(--space-4);
+            }
+            
+            .toggle-btn, .payment-btn {
+                font-size: 11px;
+                padding: var(--space-6) var(--space-8);
+            }
+            
+            input[type="number"], input[type="text"] {
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-16);">
+            <h1>🏨 Offline Sales Tracker</h1>
+            <div style="display: flex; gap: var(--space-8);">
+                <button class="btn btn-secondary" onclick="exportToCSV()">📥 Export CSV</button>
+                <button class="btn btn-danger" onclick="clearAll()">🗑️ Clear All</button>
+            </div>
+        </div>
+        
+        <div class="date-badge">📅 <span id="currentDate"></span></div>
+        
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchPage('sales')">📊 Sales</button>
+            <button class="nav-tab" onclick="switchPage('emails')">📧 Email Tracking</button>
+        </div>
+        
+        <div id="salesPage" class="page active">
+        <div class="card">
+            <!-- Rooms Category -->
+            <div class="category">
+                <div class="category-header">
+                    <div class="category-title-wrapper">
+                        <h2 class="category-title">🏨 Rooms</h2>
+                    </div>
+                    <div class="category-total">€<span id="roomsTotal">0.00</span></div>
+                </div>
+                <div id="roomsItems"></div>
+                <button class="btn btn-primary" onclick="addRoomItem()">+ Add Room Sale</button>
+            </div>
+
+            <!-- Extras Category -->
+            <div class="category">
+                <div class="category-header">
+                    <div class="category-title-wrapper">
+                        <h2 class="category-title">🍽️ Extras (Bar/Breakfast/Food)</h2>
+                    </div>
+                    <div class="category-total">€<span id="extrasTotal">0.00</span></div>
+                </div>
+                <div id="extrasItems"></div>
+                <button class="btn btn-primary" onclick="addItem('extras')">+ Add Extra Sale</button>
+            </div>
+
+            <!-- Total -->
+            <div class="total-section">
+                <div class="total-row">
+                    <div class="total-label">Total Sales</div>
+                    <div class="total-amount">€<span id="grandTotal">0.00</span></div>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <div id="emailsPage" class="page">
+        <div class="card">
+            <div class="email-section">
+                <div class="email-row">
+                    <span class="email-label">Emails sent to Companies</span>
+                    <button class="toggle-btn no" id="emailToggle" onclick="toggleEmail()">NO</button>
+                    <input type="number" id="emailCount" min="0" placeholder="How many" class="form-control" style="max-width: 150px;" disabled>
+                </div>
+            </div>
+
+            <div class="email-section">
+                <div class="section-title">Commentary (Optional)</div>
+                <textarea id="commentary" placeholder="Add your notes here..."></textarea>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <script>
+        let roomsCounter = 0;
+        let extrasCounter = 0;
+        let emailEnabled = false;
+
+        function switchPage(page) {
+            // Update tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Update pages
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            if (page === 'sales') {
+                document.getElementById('salesPage').classList.add('active');
+            } else {
+                document.getElementById('emailsPage').classList.add('active');
+            }
+        }
+
+        function toggleEmail() {
+            emailEnabled = !emailEnabled;
+            const toggle = document.getElementById('emailToggle');
+            const countInput = document.getElementById('emailCount');
+            
+            if (emailEnabled) {
+                toggle.textContent = 'YES';
+                toggle.classList.remove('no');
+                toggle.classList.add('yes');
+                countInput.disabled = false;
+            } else {
+                toggle.textContent = 'NO';
+                toggle.classList.remove('yes');
+                toggle.classList.add('no');
+                countInput.disabled = true;
+                countInput.value = '';
+            }
+        }
+
+        function toggleCompany(roomId) {
+            const toggle = document.querySelector(`#rooms-${roomId} .toggle-btn`);
+            const isYes = toggle.classList.contains('yes');
+            
+            if (isYes) {
+                toggle.textContent = 'NO';
+                toggle.classList.remove('yes');
+                toggle.classList.add('no');
+            } else {
+                toggle.textContent = 'YES';
+                toggle.classList.remove('no');
+                toggle.classList.add('yes');
+            }
+        }
+
+        function addRoomItem() {
+            const container = document.getElementById('roomsItems');
+            const counter = ++roomsCounter;
+            
+            const itemRow = document.createElement('div');
+            itemRow.className = 'item-row-rooms';
+            itemRow.id = `rooms-${counter}`;
+            
+            itemRow.innerHTML = `
+                <div>
+                    <input type="text" placeholder="Description" class="item-description">
+                    <div class="payment-method">
+                        <button class="payment-btn active" onclick="setPayment(${counter}, 'cash')" data-type="cash">💵 Cash</button>
+                        <button class="payment-btn" onclick="setPayment(${counter}, 'card')" data-type="card">💳 Card</button>
+                        <button class="payment-btn" onclick="setPayment(${counter}, 'transfer')" data-type="transfer">🏦 Transfer</button>
+                    </div>
+                </div>
+                <button class="toggle-btn no" onclick="toggleCompany(${counter})">NO</button>
+                <input type="number" step="0.01" min="0" placeholder="Price/Night" class="item-price" oninput="calculateRoomTotal(${counter})">
+                <input type="number" min="1" placeholder="Nights" class="item-nights" oninput="calculateRoomTotal(${counter})">
+                <button class="btn btn-remove" onclick="removeItem('rooms', ${counter})" title="Remove">×</button>
+            `;
+            
+            itemRow.dataset.payment = 'cash';
+            itemRow.dataset.date = new Date().toISOString();
+            
+            container.appendChild(itemRow);
+        }
+
+        function addItem(category) {
+            const container = document.getElementById(`${category}Items`);
+            const counter = ++extrasCounter;
+            
+            const itemRow = document.createElement('div');
+            itemRow.className = 'item-row';
+            itemRow.id = `${category}-${counter}`;
+            
+            itemRow.innerHTML = `
+                <input type="text" placeholder="Description" class="item-description">
+                <input type="number" step="0.01" min="0" placeholder="0.00" class="item-amount" oninput="calculateTotals()">
+                <button class="btn btn-remove" onclick="removeItem('${category}', ${counter})" title="Remove">×</button>
+            `;
+            
+            itemRow.dataset.date = new Date().toISOString();
+            
+            container.appendChild(itemRow);
+        }
+
+        function setPayment(roomId, type) {
+            const row = document.getElementById(`rooms-${roomId}`);
+            row.dataset.payment = type;
+            
+            // Update button states
+            row.querySelectorAll('.payment-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.type === type) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        function exportToCSV() {
+            const date = new Date().toLocaleDateString('en-GB');
+            let csv = 'Hotel Sales Report - ' + date + '\n\n';
+            
+            csv += 'ROOMS\n';
+            csv += 'Description,Company,Payment,Price/Night,Nights,Total\n';
+            
+            const roomsItems = document.querySelectorAll('#roomsItems .item-row-rooms');
+            roomsItems.forEach(item => {
+                const desc = item.querySelector('.item-description').value || 'N/A';
+                const company = item.querySelector('.toggle-btn').textContent;
+                const payment = item.dataset.payment || 'cash';
+                const price = item.querySelector('.item-price').value || '0';
+                const nights = item.querySelector('.item-nights').value || '0';
+                const total = item.dataset.total || '0';
+                csv += `"${desc}",${company},${payment},${price},${nights},${total}\n`;
+            });
+            
+            csv += '\nEXTRAS\n';
+            csv += 'Description,Amount\n';
+            
+            const extrasItems = document.querySelectorAll('#extrasItems .item-row');
+            extrasItems.forEach(item => {
+                const desc = item.querySelector('.item-description').value || 'N/A';
+                const amount = item.querySelector('.item-amount').value || '0';
+                csv += `"${desc}",${amount}\n`;
+            });
+            
+            csv += '\nSUMMARY\n';
+            csv += `Rooms Total,€${document.getElementById('roomsTotal').textContent}\n`;
+            csv += `Extras Total,€${document.getElementById('extrasTotal').textContent}\n`;
+            csv += `Grand Total,€${document.getElementById('grandTotal').textContent}\n`;
+            
+            csv += '\nEMAIL TRACKING\n';
+            const emailSent = document.getElementById('emailToggle').textContent;
+            const emailCount = document.getElementById('emailCount').value || '0';
+            csv += `Emails Sent to Companies,${emailSent}\n`;
+            csv += `Number of Emails,${emailCount}\n`;
+            
+            const commentary = document.getElementById('commentary').value;
+            if (commentary) {
+                csv += `\nCOMMENTARY\n"${commentary}"\n`;
+            }
+            
+            // Download
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `hotel-sales-${date.replace(/\//g, '-')}.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        function clearAll() {
+            if (confirm('⚠️ Are you sure you want to clear all data? This cannot be undone!')) {
+                // Clear rooms
+                document.getElementById('roomsItems').innerHTML = '';
+                roomsCounter = 0;
+                
+                // Clear extras
+                document.getElementById('extrasItems').innerHTML = '';
+                extrasCounter = 0;
+                
+                // Reset email tracking
+                emailEnabled = false;
+                document.getElementById('emailToggle').textContent = 'NO';
+                document.getElementById('emailToggle').classList.remove('yes');
+                document.getElementById('emailToggle').classList.add('no');
+                document.getElementById('emailCount').value = '';
+                document.getElementById('emailCount').disabled = true;
+                
+                // Clear commentary
+                document.getElementById('commentary').value = '';
+                
+                // Recalculate totals
+                calculateTotals();
+                
+                // Add initial items
+                addRoomItem();
+                addItem('extras');
+            }
+        }
+
+        function updateDate() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const today = new Date().toLocaleDateString('en-US', options);
+            document.getElementById('currentDate').textContent = today;
+        }
+
+        function calculateRoomTotal(roomId) {
+            const row = document.getElementById(`rooms-${roomId}`);
+            const price = parseFloat(row.querySelector('.item-price').value) || 0;
+            const nights = parseFloat(row.querySelector('.item-nights').value) || 0;
+            row.dataset.total = price * nights;
+            calculateTotals();
+        }
+
+        function removeItem(category, id) {
+            const item = document.getElementById(`${category}-${id}`);
+            if (item) {
+                item.remove();
+                calculateTotals();
+            }
+        }
+
+        function calculateTotals() {
+            // Calculate rooms total
+            const roomsItems = document.querySelectorAll('#roomsItems .item-row-rooms');
+            let roomsTotal = 0;
+            roomsItems.forEach(item => {
+                const total = parseFloat(item.dataset.total) || 0;
+                roomsTotal += total;
+            });
+            document.getElementById('roomsTotal').textContent = roomsTotal.toFixed(2);
+
+            // Calculate extras total
+            const extrasItems = document.querySelectorAll('#extrasItems .item-amount');
+            let extrasTotal = 0;
+            extrasItems.forEach(item => {
+                const value = parseFloat(item.value) || 0;
+                extrasTotal += value;
+            });
+            document.getElementById('extrasTotal').textContent = extrasTotal.toFixed(2);
+
+            // Calculate grand total
+            const grandTotal = roomsTotal + extrasTotal;
+            document.getElementById('grandTotal').textContent = grandTotal.toFixed(2);
+        }
+
+        // Initialize
+        updateDate();
+        addRoomItem();
+        addItem('extras');
+    </script>
+</body>
+</html>
